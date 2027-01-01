@@ -1,0 +1,63 @@
+{
+"id":"glasswake","name":"Glasswake","kind":"Far future","font":"Marcellus",
+"tagline":"A dead sea, a brass fleet, and the reef that learned to walk.",
+"rule":"When the low moon passes, gravity lifts. House guns reach farther, the reef knits its wounds shut, and pearls rain from the sky.",
+"look":{"ground":"#2f6470","ground2":"#4a8a8a","path":"#9dbfa8","rock":"#2a4a63","sky":"#f2b98a","fog":"#8fb0ac","light":"#ffe2bd","shade":"#3a4f86","power":1.15,
+  "panel":"#0f2b33","ink":"#f3ead6","accent":"#ffcf5a","decor":[["shard",110],["pebble",120]]},
+"map":{"rocks":10},
+"resources":{
+  "glass":{"name":"Seaglass","color":"#7fe6d0","start":220,"nodes":{"home":6,"field":4,"amount":650},"model":{"kit":"crystal","color":"*#7fe6d0","base":"#23505c"}},
+  "pearl":{"name":"Pearl","color":"#ffd9ec","start":40,"model":{"kit":"pearl"}}},
+"states":{
+  "lifted":{"name":"Lifted","color":"#ffe9a8","range":1.8,"speed":1.1},
+  "knitting":{"name":"Knitting","color":"#ff9fd0","dps":-3.5,"speed":1.08},
+  "overdriven":{"name":"Overdriven","color":"#ffb13a","speed":1.2,"rate":1.3},
+  "deafened":{"name":"Deafened","color":"#c79bff","speed":0.6,"damage":0.7}},
+"events":[{"id":"moon","name":"The low moon","first":75,"every":90,"warn":15,"lasts":28,
+  "warnText":"The moon is dropping. Gravity will lift.","text":"Gravity is light. Pearls are falling.",
+  "look":{"sky":"#8f7fe0","fog":"#6f74c4","light":"#dcd6ff","power":1.1,"near":0.8},
+  "affects":[{"tag":"reef","state":"knitting"},{"not":"reef","state":"lifted"}],
+  "spawns":{"resource":"pearl","count":3,"amount":90}}],
+"factions":{
+ "houses":{"name":"Orrery Houses","color":"#ffb52e","blurb":"Star-sailors in brass and sea-green. Long guns, strong machines.","hq":"orrery","worker":"deckhand","plan":["muster","beacon","gunworks","berth","muster","beacon"],
+  "buildings":{
+   "orrery":{"name":"Grand Orrery","hp":2000,"size":4,"cost":{"glass":400},"time":60,"makes":{"glass":0.8},"houses":12,"trains":["deckhand"],"model":{"kit":"orrery","stone":"#e0d3b4","brass":"#c98f3a","green":"#1f6b66","lamp":"*#ffe08a"}},
+   "berth":{"name":"Crew berths","info":"Houses 8","hp":430,"size":2,"cost":{"glass":80},"time":12,"houses":8,"model":{"kit":"dome","hull":"#1f6b66","dark":"#c98f3a","lamp":"*#ffe08a"}},
+   "muster":{"name":"Muster deck","info":"Trains squads","hp":880,"cost":{"glass":140},"time":18,"houses":4,"trains":["halberd","gunner","walker"],"model":{"kit":"yard","wall":"#e0d3b4","roof":"#1f6b66","trim":"#8a5a2a"}},
+   "gunworks":{"name":"Star gunworks","info":"Sloops, tech, heroes","needs":"muster","hp":780,"cost":{"glass":180},"time":24,"trains":["lancer","sloop","quay","tam"],"research":["lenses","brace"],"model":{"kit":"lab","hull":"#e0d3b4","dark":"#8a5a2a","lamp":"*#ffe08a"}},
+   "beacon":{"name":"Beacon gun","info":"Gun tower","hp":560,"size":2,"cost":{"glass":100},"time":14,"attack":{"damage":13,"range":7.4,"rate":0.95,"color":"#ffe08a","speed":24},"muzzle":3.4,"model":{"kit":"lamp","wall":"#e0d3b4","trim":"#8a5a2a","lamp":"*#ffe08a"}}},
+  "units":{
+   "deckhand":{"name":"Deckhands","info":"Gather and build","squad":3,"r":0.6,"hp":62,"speed":3,"cost":{"glass":50},"time":8,"gather":{"load":7,"time":3},"attack":{"damage":4,"range":0.5},"model":{"kit":"person","cloth":"#3a8078","skin":"#a8714c","head":"goggles","gear":["basket","pick"]}},
+   "halberd":{"name":"Rail guard","info":"Front line, holds firm","tags":["foot"],"squad":6,"r":1,"hp":134,"armor":0.15,"speed":2.5,"cost":{"glass":62},"time":9,"want":1.3,"attack":{"damage":13,"range":1,"rate":0.95},"model":{"kit":"person","cloth":"#1f6b66","skin":"#c98f66","head":"helm","metal":"#d8a04a","gear":["spear","plates"]}},
+   "gunner":{"name":"Deck gunners","info":"Range, hit flyers","tags":["foot"],"squad":5,"r":0.95,"hp":72,"speed":2.6,"cost":{"glass":75},"time":10,"want":1.2,"attack":{"damage":11,"range":5.6,"rate":0.85,"color":"#ffe08a","speed":24},"model":{"kit":"person","cloth":"#2f8a80","skin":"#8a5a3a","head":"hood","lamp":"*#ffe08a","gear":["rifle"]}},
+   "lancer":{"name":"Sun lancers","info":"Very long range, fragile","tags":["foot"],"squad":3,"r":0.85,"hp":56,"speed":2.4,"cost":{"glass":85,"pearl":15},"time":12,"want":0.8,"attack":{"damage":26,"range":7.4,"rate":0.42,"color":"#fff3c0","speed":40},"model":{"kit":"person","cloth":"#e0d3b4","skin":"#c98f66","head":"goggles","lamp":"*#ffe08a","gear":["longrifle","cape"]}},
+   "sloop":{"name":"Lantern sloops","info":"Flyers, only ranged can hit them","tags":["machine"],"squad":3,"r":0.95,"fly":true,"hp":110,"speed":3.9,"cost":{"glass":90,"pearl":20},"time":13,"want":0.7,"attack":{"damage":14,"range":3,"rate":0.9,"color":"#ffe08a","speed":22},"model":{"kit":"sloop","hull":"#8a5a2a","brass":"#d8a04a","lamp":"*#ffe08a"}},
+   "walker":{"name":"Brass walkers","info":"Heavy, break buildings","needs":"gunworks","tags":["machine"],"squad":2,"r":1.15,"pop":2,"hp":370,"armor":0.25,"speed":2,"cost":{"glass":145,"pearl":25},"time":18,"want":0.8,"attack":{"damage":29,"range":4.4,"rate":0.55,"splash":1.2,"color":"#ffe08a","speed":18,"vs":{"building":1.7}},"model":{"kit":"walker","hull":"#d8a04a","dark":"#1f4a4a","lamp":"*#ffe08a"}},
+   "quay":{"name":"Admiral Yselle Quay","short":"Admiral Quay","info":"Commands from a flying chair","unique":true,"fly":true,"hp":680,"speed":3,"r":0.7,"cost":{"glass":200,"pearl":70},"time":28,"want":3,"aura":{"radius":6,"mods":{"rate":1.12}},"attack":{"damage":32,"range":4.6,"rate":0.9,"color":"#fff3c0","speed":26},"ability":{"name":"Call the fleet","kind":"blast","radius":5.5,"power":65,"cooldown":24,"cost":{"pearl":25},"color":"#ffe08a"},"model":{"kit":"chair","cloth":"#1f6b66","skin":"#8a5a3a","hair":"#f0ece4","brass":"#d8a04a","lamp":"*#ffe08a"}},
+   "tam":{"name":"Brother Tam","short":"Brother Tam","info":"Engineer with a boiler on his back","unique":true,"hp":860,"armor":0.25,"speed":2.7,"r":0.75,"cost":{"glass":200,"pearl":70},"time":28,"want":3,"aura":{"radius":5,"mods":{"armor":0.1}},"attack":{"damage":38,"range":0.9,"rate":0.85,"splash":1.5},"ability":{"name":"Open the valves","kind":"rally","state":"overdriven","lasts":12,"radius":8,"cooldown":28,"cost":{"pearl":25},"color":"#ffb13a"},"model":{"kit":"person","bulk":1.4,"cloth":"#7a4a2a","skin":"#c98f66","head":"goggles","metal":"#d8a04a","gear":["hammer","plates","boiler"]}}},
+  "upgrades":{"lenses":{"name":"Ground lenses","info":"+1 range for shooters","cost":{"glass":130,"pearl":40},"time":25,"mods":{"unit":{"range":1}}},"brace":{"name":"Brass bracing","info":"Foot squads tougher","cost":{"glass":130,"pearl":40},"time":25,"mods":{"foot":{"armor":0.12}}}}},
+ "murmur":{"name":"The Murmur","color":"#ff5a9e","blurb":"One mind in a thousand shells. Fast swarms that heal under the moon.","tags":["reef"],"hq":"heart","worker":"gleaner","plan":["brood","chime","pod","brood","spine"],
+  "buildings":{
+   "heart":{"name":"Reef Heart","hp":1950,"size":4,"cost":{"glass":400},"time":60,"makes":{"glass":0.8},"regen":2,"houses":12,"trains":["gleaner"],"model":{"kit":"coral","form":"heart","coral":"#e0708a","pale":"#ffd0c0","lamp":"*#ff9fe0"}},
+   "pod":{"name":"Bud pod","info":"Houses 8","hp":400,"size":2,"cost":{"glass":75},"time":11,"houses":8,"model":{"kit":"coral","form":"pod","coral":"#c85a8a","pale":"#ffd0c0","lamp":"*#ff9fe0"}},
+   "brood":{"name":"Brood shelf","info":"Grows swarms","hp":820,"cost":{"glass":130},"time":17,"houses":4,"trains":["scuttler","spitter","reefback"],"model":{"kit":"coral","form":"shelf","coral":"#e0708a","pale":"#ffd0c0","lamp":"*#ff9fe0"}},
+   "chime":{"name":"Chime garden","info":"Drifters, growth, heroes","needs":"brood","hp":700,"cost":{"glass":170},"time":24,"trains":["drifter","mother","ninth"],"research":["barbs","nacre"],"model":{"kit":"coral","form":"chime","coral":"#9a5ac8","pale":"#ffd0c0","lamp":"*#c79bff"}},
+   "spine":{"name":"Spine stalk","info":"Dart tower","hp":520,"size":2,"cost":{"glass":95},"time":13,"attack":{"damage":12,"range":7,"rate":1,"color":"#ff9fe0","speed":18},"muzzle":2.6,"model":{"kit":"coral","form":"spine","coral":"#c85a8a","pale":"#ffd0c0","lamp":"*#ff9fe0"}}},
+  "units":{
+   "gleaner":{"name":"Gleaners","info":"Gather and build","squad":3,"r":0.6,"hp":54,"speed":3.1,"cost":{"glass":50},"time":8,"gather":{"load":7,"time":3},"attack":{"damage":4,"range":0.5},"model":{"kit":"crab","size":0.75,"shell":"#ffb8a0","leg":"#a8506a","eyes":"*#ffffff"}},
+   "scuttler":{"name":"Scuttlers","info":"Fast biting swarm","tags":["shell"],"squad":7,"r":1,"hp":98,"speed":3.3,"cost":{"glass":56},"time":8,"want":1.3,"attack":{"damage":12.5,"range":0.6,"rate":1.1},"model":{"kit":"crab","size":0.8,"shell":"#e0708a","leg":"#7a3a5a","eyes":"*#fff0a0"}},
+   "spitter":{"name":"Dart coral","info":"Range, hit flyers","squad":5,"r":0.95,"hp":65,"speed":2.8,"cost":{"glass":70},"time":10,"want":1.2,"attack":{"damage":11,"range":5.6,"rate":0.85,"color":"#ff9fe0","speed":16},"model":{"kit":"stalk","coral":"#9a5ac8","pale":"#ffd0c0","lamp":"*#ff9fe0"}},
+   "drifter":{"name":"Drifters","info":"Flyers, only ranged can hit them","squad":3,"r":0.95,"fly":true,"hp":105,"speed":3.4,"cost":{"glass":85,"pearl":20},"time":12,"want":0.7,"attack":{"damage":14,"range":2.4,"rate":0.9,"color":"#c79bff","speed":13},"model":{"kit":"jelly","bell":"#c79bff","pale":"#ffd0f0","lamp":"*#ff9fe0"}},
+   "reefback":{"name":"Reefbacks","info":"Heavy, crack buildings","needs":"chime","tags":["shell"],"squad":2,"r":1.15,"pop":2,"hp":410,"armor":0.2,"speed":2.1,"cost":{"glass":145,"pearl":25},"time":17,"want":0.8,"attack":{"damage":32,"range":0.7,"rate":0.6,"splash":1.3,"vs":{"building":1.8}},"model":{"kit":"crab","size":1.45,"shell":"#8a4a8a","leg":"#5a2a4a","eyes":"*#fff0a0","reef":"#ff8a7a"}},
+   "mother":{"name":"The Tidemother","short":"Tidemother","info":"Ancient shell that mends the swarm","unique":true,"tags":["shell"],"hp":900,"armor":0.2,"speed":2.6,"r":0.95,"cost":{"glass":200,"pearl":70},"time":28,"want":3,"attack":{"damage":36,"range":0.9,"rate":0.85,"splash":1.5},"ability":{"name":"Spill the tide","kind":"heal","radius":7,"power":60,"cooldown":24,"cost":{"pearl":25},"color":"#ff9fe0"},"model":{"kit":"crab","size":1.7,"shell":"#ffd0c0","leg":"#a8506a","eyes":"*#fff0a0","reef":"#ff5a7a","pearls":true}},
+   "ninth":{"name":"The Ninth Voice","short":"Ninth Voice","info":"Sings wounded squads over to its side","unique":true,"fly":true,"hp":600,"speed":3.1,"r":0.8,"cost":{"glass":200,"pearl":70},"time":28,"want":3,"sway":{"range":6,"below":0.35,"every":16},"attack":{"damage":30,"range":4.2,"rate":0.9,"color":"#c79bff","speed":15},"ability":{"name":"Wrong note","kind":"blast","state":"deafened","lasts":6,"radius":5.5,"power":40,"cooldown":22,"cost":{"pearl":25},"color":"#c79bff"},"model":{"kit":"jelly","size":1.9,"bell":"#8a5ae0","pale":"#ffe0f4","lamp":"*#ffb0e8","crown":true}}},
+  "upgrades":{"barbs":{"name":"Hooked barbs","info":"All squads hit 12% harder","cost":{"glass":130,"pearl":40},"time":25,"mods":{"unit":{"damage":1.12}}},"nacre":{"name":"Thick nacre","info":"Shelled squads tougher","cost":{"glass":130,"pearl":40},"time":25,"mods":{"shell":{"armor":0.12}}}}}},
+"story":[
+ {"when":{"time":2},"for":"houses","who":"Harbor control","say":"The seabed is solid glass. Cut what you can before the moon comes down."},
+ {"when":{"time":2},"for":"murmur","who":"The Murmur","say":"Brass feet on our floor. We are many. Be more."},
+ {"when":{"on":"event","is":"moon"},"for":"houses","who":"Harbor control","say":"Gravity's going light. Your guns will carry, so keep them at arm's length."},
+ {"when":{"on":"event","is":"moon"},"for":"murmur","who":"The Murmur","say":"The moon is singing. What is torn will close. Go in now."},
+ {"when":{"on":"heroDown"},"who":"Field report","say":"Your hero has fallen. They can be called back, and they keep what they learned."},
+ {"when":{"on":"homeHalf"},"who":"Field report","say":"The center is cracking. Sending the last of the pearls.","give":{"pearl":80}},
+ {"when":{"on":"enemyHalf"},"who":"Field report","say":"Their heart is failing. Push."}]
+}

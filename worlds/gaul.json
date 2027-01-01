@@ -1,0 +1,59 @@
+{
+"id":"gaul","name":"Gaul, 52 BC","short":"Gaul","kind":"Ancient history","font":"Cinzel",
+"tagline":"Rome marches on the hill towns, and winter marches on everyone.",
+"rule":"In winter, any army far from its own buildings starves. Campaign in summer, or build forward camps.",
+"look":{"ground":"#7f8f46","ground2":"#a39a4e","path":"#b39a68","rock":"#8a8678","sky":"#a9cfe6","fog":"#c4d6d4","light":"#fff0cf","shade":"#5b6a4a","power":1.15,
+  "panel":"#3a1517","ink":"#f8ecd8","accent":"#f0c04a","decor":[["tuft",200],["bush",60]]},
+"map":{"rocks":9},
+"resources":{
+  "grain":{"name":"Grain","color":"#f0c04a","start":220,"nodes":{"home":5,"field":4,"amount":700},"model":{"kit":"wheat","color":"#d9a93a"}},
+  "iron":{"name":"Iron","color":"#b9c4d4","start":30,"nodes":{"home":1,"field":2,"amount":500},"model":{"kit":"rocks","color":"#7a7068","vein":"#c9d2de"}}},
+"states":{
+  "starving":{"name":"Starving","color":"#a9c8f0","dps":1.6,"speed":0.85,"damage":0.85},
+  "roused":{"name":"Roused","color":"#ffd24a","speed":1.2,"damage":1.25},
+  "locked":{"name":"Shields locked","color":"#ffe9b0","armor":0.35,"speed":0.6}},
+"events":[{"id":"winter","name":"Winter","first":120,"every":110,"warn":20,"lasts":35,
+  "warnText":"The first frost. Armies far from home will starve.","text":"Snow on the roads. Stay near your own buildings.",
+  "look":{"sky":"#d6e4f2","fog":"#dfe9f2","light":"#dbe8ff","power":1.25,"near":0.6},
+  "affects":[{"farFrom":13,"state":"starving"}]}],
+"factions":{
+ "rome":{"name":"Rome","color":"#e0443a","blurb":"Slow, disciplined and hard to break. Shields lock on command.","hq":"camp","worker":"calo","plan":["barracks","tower","forge","tents","barracks","tower"],
+  "buildings":{
+   "camp":{"name":"Marching Camp","hp":2100,"size":4,"cost":{"grain":400},"time":60,"makes":{"grain":0.8},"houses":12,"trains":["calo"],"model":{"kit":"camp","wall":"#d8c8a4","roof":"#a63a2e","trim":"#6b4a30"}},
+   "tents":{"name":"Tent rows","info":"Houses 8","hp":350,"size":2,"cost":{"grain":80},"time":10,"houses":8,"model":{"kit":"tent","roof":"#d8c8a4","trim":"#6b4a30"}},
+   "barracks":{"name":"Barracks","info":"Trains legions","hp":900,"cost":{"grain":140},"time":18,"houses":4,"trains":["legionary","archer","cavalry"],"model":{"kit":"yard","wall":"#d8c8a4","roof":"#a63a2e","trim":"#6b4a30"}},
+   "forge":{"name":"Field forge","info":"Engines, gear, hero","needs":"barracks","hp":750,"cost":{"grain":170},"time":23,"trains":["ballista","legate"],"research":["segmented","pila"],"model":{"kit":"chapel","wall":"#cdbb95","roof":"#8a4a34","trim":"#6b4a30","lamp":"*#ffb45a"}},
+   "tower":{"name":"Watchtower","info":"Guards and feeds an army","hp":560,"size":2,"cost":{"grain":100},"time":13,"attack":{"damage":13,"range":7.5,"rate":0.9,"color":"#f4e6c8","speed":17,"arc":0.6},"muzzle":3.1,"model":{"kit":"tower","wall":"#8a6a48","roof":"#a63a2e"}}},
+  "units":{
+   "calo":{"name":"Camp hand","info":"Gathers and builds","squad":3,"r":0.6,"hp":60,"speed":3,"cost":{"grain":50},"time":8,"gather":{"load":7,"time":3},"attack":{"damage":4,"range":0.5},"model":{"kit":"person","cloth":"#b89a74","skin":"#c98f66","head":"hair","gear":["basket","pick"]}},
+   "legionary":{"name":"Legionary","info":"Can lock shields","tags":["foot"],"squad":6,"r":1,"hp":125,"armor":0.2,"speed":2.4,"cost":{"grain":65},"time":9,"want":1.4,"attack":{"damage":12,"range":0.6,"rate":1},"ability":{"name":"Lock shields","kind":"rally","state":"locked","lasts":8,"radius":5,"cooldown":22,"cost":{"grain":10},"color":"#ffe9b0"},"model":{"kit":"person","cloth":"#b03a30","skin":"#c98f66","head":"plume","metal":"#c9ced8","gear":["gladius","scutum","plates"]}},
+   "archer":{"name":"Auxiliary archer","info":"Long range","tags":["foot"],"squad":5,"r":0.95,"hp":66,"speed":2.7,"cost":{"grain":75},"time":10,"want":1.1,"attack":{"damage":11,"range":6.2,"rate":0.8,"color":"#f4e6c8","speed":16,"arc":0.9},"model":{"kit":"person","cloth":"#8a9a7a","skin":"#a8714c","head":"helm","metal":"#b08a4a","gear":["bow"]}},
+   "cavalry":{"name":"Cavalry","info":"Runs down archers","tags":["mounted"],"squad":3,"r":1.15,"hp":150,"speed":4.1,"cost":{"grain":90,"iron":15},"time":12,"want":0.8,"attack":{"damage":16,"range":0.9,"rate":1},"model":{"kit":"rider","cloth":"#b03a30","skin":"#c98f66","head":"helm","metal":"#c9ced8","horse":"#7a5238","gear":["spear"]}},
+   "ballista":{"name":"Ballista","info":"Siege engine","tags":["engine"],"squad":2,"r":1.15,"hp":170,"speed":1.8,"pop":2,"cost":{"grain":130,"iron":40},"time":18,"want":0.7,"attack":{"damage":42,"range":8.5,"rate":0.34,"splash":1.3,"color":"#e8dcc0","speed":24,"vs":{"building":2}},"model":{"kit":"engine","wood":"#8a6238"}},
+   "legate":{"name":"The Legate","info":"Hero","unique":true,"tags":["mounted"],"hp":720,"armor":0.25,"speed":3.2,"r":0.72,"pop":3,"cost":{"grain":200,"iron":80},"time":28,"want":3,"aura":{"radius":6,"mods":{"armor":0.1}},"attack":{"damage":36,"range":1,"rate":0.9,"splash":1.2},"ability":{"name":"Hold the line","kind":"heal","radius":7,"power":70,"cooldown":28,"cost":{"grain":60},"color":"#f0c850"},"model":{"kit":"rider","bulk":1.15,"cloth":"#f4ead2","skin":"#c98f66","head":"plume","metal":"#f0c850","horse":"#e4ddd0","gear":["longsword","cape","eagle"]}}},
+  "upgrades":{"segmented":{"name":"Banded armor","info":"Foot soldiers tougher","cost":{"grain":130,"iron":40},"time":25,"mods":{"foot":{"armor":0.12}}},"pila":{"name":"Better steel","info":"Foot hit 20% harder","cost":{"grain":130,"iron":40},"time":25,"mods":{"foot":{"damage":1.2}}}}},
+ "gauls":{"name":"Gallic tribes","color":"#3f8fe8","blurb":"Fast raiders with a horn that lifts every charge.","hq":"oppidum","worker":"farmer","plan":["hall","grove","roundhouse","hall","post"],
+  "buildings":{
+   "oppidum":{"name":"Hill Town Hall","hp":2000,"size":4,"cost":{"grain":400},"time":60,"makes":{"grain":0.8},"houses":13,"trains":["farmer"],"model":{"kit":"longhouse","wall":"#a88a64","roof":"#c2a25a","trim":"#5a4028"}},
+   "roundhouse":{"name":"Roundhouse","info":"Houses 9","hp":420,"size":2,"cost":{"grain":75},"time":11,"houses":9,"model":{"kit":"hut","wall":"#b09268","roof":"#c2a25a"}},
+   "hall":{"name":"War hall","info":"Trains warriors","hp":840,"cost":{"grain":130},"time":17,"houses":4,"trains":["warrior","slinger","noble"],"model":{"kit":"yard","wall":"#a88a64","roof":"#c2a25a","trim":"#5a4028"}},
+   "grove":{"name":"Sacred grove","info":"Horns, gear, hero","needs":"hall","hp":650,"cost":{"grain":160},"time":22,"trains":["carnyx","ram","chief"],"research":["mail","oath"],"model":{"kit":"ring","stone":"#a8a494","lamp":"#5f9a4a"}},
+   "post":{"name":"Lookout","info":"Guards and feeds an army","hp":520,"size":2,"cost":{"grain":95},"time":12,"attack":{"damage":12,"range":7.2,"rate":0.95,"color":"#e8dcc0","speed":17,"arc":0.6},"muzzle":3.1,"model":{"kit":"tower","wall":"#7a5a3a","roof":"#c2a25a"}}},
+  "units":{
+   "farmer":{"name":"Farmer","info":"Gathers and builds","squad":3,"r":0.6,"hp":60,"speed":3.1,"cost":{"grain":50},"time":8,"gather":{"load":7,"time":3},"attack":{"damage":4,"range":0.5},"model":{"kit":"person","cloth":"#7a8a4a","skin":"#e0b08a","head":"torc","hair":"#b5652a","gear":["basket","axe"]}},
+   "warrior":{"name":"Warrior","info":"Fast, hits hard","tags":["foot"],"squad":5,"r":0.95,"hp":110,"armor":0.1,"speed":2.9,"cost":{"grain":60},"time":8,"want":1.4,"attack":{"damage":15,"range":0.8,"rate":1},"model":{"kit":"person","cloth":"#4a6a8a","skin":"#e0b08a","head":"torc","hair":"#d08a3a","gear":["longsword","oval"]}},
+   "slinger":{"name":"Slinger","info":"Cheap, ranged","tags":["foot"],"squad":5,"r":0.95,"hp":62,"speed":2.9,"cost":{"grain":65},"time":9,"want":1.1,"attack":{"damage":10,"range":5.8,"rate":0.9,"color":"#d8d4c8","speed":15,"arc":1},"model":{"kit":"person","cloth":"#8a6a4a","skin":"#e0b08a","head":"hair","hair":"#8a4a22","gear":["bow"]}},
+   "noble":{"name":"Noble rider","info":"Fastest raider","tags":["mounted"],"squad":3,"r":1.15,"hp":145,"speed":4.5,"cost":{"grain":85,"iron":15},"time":11,"want":0.9,"attack":{"damage":17,"range":0.9,"rate":1},"model":{"kit":"rider","cloth":"#4a6a8a","skin":"#e0b08a","head":"torc","hair":"#d08a3a","horse":"#4a3428","gear":["spear","oval"]}},
+   "carnyx":{"name":"Carnyx player","info":"War horn: nearby allies hit harder","squad":3,"r":0.95,"hp":95,"speed":2.9,"cost":{"grain":70,"iron":25},"time":13,"want":0.6,"aura":{"radius":6.5,"mods":{"damage":1.18,"speed":1.06}},"ability":{"name":"Sound the charge","kind":"rally","state":"roused","lasts":9,"radius":7,"cooldown":26,"cost":{"grain":25},"color":"#ffd24a"},"model":{"kit":"person","cloth":"#c9a24a","skin":"#e0b08a","head":"torc","hair":"#8a4a22","gear":["carnyx"]}},
+   "ram":{"name":"Ram cart","info":"Breaks buildings","tags":["engine"],"squad":2,"r":1.15,"hp":330,"armor":0.3,"speed":2,"pop":2,"cost":{"grain":130,"iron":30},"time":17,"want":0.6,"attack":{"damage":26,"range":0.7,"rate":0.55,"vs":{"building":3}},"model":{"kit":"engine","wood":"#6b4a2c","add":[["gable","#c2a25a",0,1.35,0,1,0.6,1.5]]}},
+   "chief":{"name":"The Chieftain","info":"Hero","unique":true,"tags":["mounted"],"hp":700,"armor":0.15,"speed":3.7,"r":0.72,"pop":3,"cost":{"grain":200,"iron":80},"time":28,"want":3,"aura":{"radius":5,"mods":{"rate":1.12}},"attack":{"damage":40,"range":1,"rate":0.95,"splash":1.3},"ability":{"name":"Shatter the line","kind":"blast","radius":4.5,"power":70,"cooldown":24,"cost":{"grain":60},"color":"#7ab8ff"},"model":{"kit":"rider","bulk":1.15,"cloth":"#3a5a9a","skin":"#e0b08a","head":"torc","hair":"#d08a3a","horse":"#d8cbb0","gear":["longsword","cape","plates"],"metal":"#f0c850"}}},
+  "upgrades":{"mail":{"name":"Ring mail","info":"Foot warriors tougher","cost":{"grain":130,"iron":40},"time":25,"mods":{"foot":{"armor":0.14}}},"oath":{"name":"Sworn oath","info":"Riders hit 20% harder","cost":{"grain":120,"iron":40},"time":25,"mods":{"mounted":{"damage":1.2}}}}}},
+"story":[
+ {"when":{"time":2},"for":"rome","who":"The Legate","say":"Bring in the grain before the frost. An army marches on bread."},
+ {"when":{"time":2},"for":"gauls","who":"The Chieftain","say":"They are far from home and winter is ours. Gather the tribes."},
+ {"when":{"on":"event","is":"winter"},"for":"rome","who":"Quartermaster","say":"Any watchtower can feed the men. Build one near the front."},
+ {"when":{"on":"event","is":"winter"},"for":"gauls","who":"The Chieftain","say":"Let them freeze on the road. Strike when they are thin."},
+ {"when":{"on":"trained","is":"carnyx"},"for":"gauls","who":"Carnyx player","say":"Keep me in the middle of the charge."},
+ {"when":{"on":"homeHalf"},"who":"Messenger","say":"The storehouse is open. Take what is left and hold.","give":{"grain":200}},
+ {"when":{"on":"enemyHalf"},"who":"Scout","say":"Their walls are failing."}]
+}

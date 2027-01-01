@@ -1,0 +1,13 @@
+{
+  "name": "rts-games",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A real-time strategy game where every world is one data file.",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "new": "node tools/new-world.js",
+    "check": "node tools/check.js",
+    "simulate": "node tools/simulate.js"
+  },
+  "engines": { "node": ">=18" }
+}
