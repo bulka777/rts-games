@@ -107,4 +107,4 @@ Shapes: `box`, `cyl`, `tap` (tapered), `cone`, `pyr` (pyramid), `ball`, `gem`, `
 
 ## Models made in Blender
 
-The game cannot load these yet.
+See [blender-models.md](blender-models.md).

@@ -16,6 +16,7 @@ function extra(p) {
     if (m.kit && !KITS.includes(m.kit)) bad.push(`${who}: there is no kit called "${m.kit}". See docs/model-kits.md`);
     if (m.head && !HEADS.includes(m.head)) bad.push(`${who}: there is no head called "${m.head}"`);
     for (const g of m.gear || []) if (!GEAR.includes(g)) bad.push(`${who}: there is no gear called "${g}"`);
+    if (m.file && !fs.existsSync(path.join(__dirname, '..', m.file))) bad.push(`${who}: there is no file at "${m.file}"`);
     for (const a of m.add || []) if (!SHAPES.includes(a[0])) bad.push(`${who}: there is no shape called "${a[0]}"`);
   };
   for (const [k, r] of Object.entries(p.resources)) { if (r.model) model(r.model, k); else if (r.nodes) bad.push(`${k}: a resource found on the map needs a model`); }
@@ -32,7 +33,7 @@ function extra(p) {
       if (b.needs && !f.buildings[b.needs]) bad.push(`${fk}.${k} needs "${b.needs}", which is not a building`);
       for (const r in b.makes || {}) if (!res.includes(r)) bad.push(`${fk}.${k} makes "${r}", which is not a resource`);
     }
-    for (const [k, u] of Object.entries(f.units)) { model(u.model, `${fk}.${k}`); if (!trained.has(k)) bad.push(`${fk}.${k}: no building trains it, so nobody can build it`); }
+    for (const [k, u] of Object.entries(f.units)) { model(u.model, `${fk}.${k}`); if (u.model.file && u.squad > 1) bad.push(`${fk}.${k}: model files only work for single figures such as heroes, so remove "squad" or "file"`); if (!trained.has(k)) bad.push(`${fk}.${k}: no building trains it, so nobody can build it`); }
     if (!f.units[f.worker].gather) bad.push(`${fk}: the worker "${f.worker}" needs a "gather" section`);
   }
   for (const s of p.story || []) {

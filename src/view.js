@@ -71,7 +71,10 @@ const sel=new Set();
 const batches=new Map(),troops=new Map(),fallen=[];
 function batch(model,team){const k=JSON.stringify(model)+team;let b=batches.get(k);if(!b){const g=Models.geo(model,team);b={n:0,l:[]};for(const[gg,m]of[[g.body,Models.litI],[g.glow,Models.glowI]])if(gg){const i=new T.InstancedMesh(gg,m,240);i.frustumCulled=false;i.castShadow=m===Models.litI;i.receiveShadow=i.castShadow;i.instanceMatrix.setUsage(T.DynamicDrawUsage);i.count=0;folk.add(i);b.l.push(i)}batches.set(k,b)}return b}
 const figure=(b,x,y,z,rx,ry,rz,sx,sy=sx)=>{if(b.n>=240)return;D.position.set(x,y,z);D.rotation.set(rx,ry,rz,'YXZ');D.scale.set(sx,sy,sx);D.updateMatrix();for(const i of b.l)i.setMatrixAt(b.n,D.matrix);b.n++};
-const clearTroops=()=>{batches.forEach(b=>b.l.forEach(i=>{folk.remove(i);i.dispose?.()}));batches.clear();troops.clear();fallen.length=0};
+/* Detailed models move by themselves: each has its own skeleton and animations. */
+const rigs=new Map(),dying=[];const dropRig=r=>{folk.remove(r.object);r.dispose()};
+function rigFor(e,team){let r=rigs.get(e.id);if(!r){r=Rigs.make(e.d.model.file,team,R);if(!r)return null;r.swing=e.swing;r.acd=e.acd;folk.add(r.object);rigs.set(e.id,r)}return r}
+const clearTroops=()=>{rigs.forEach(dropRig);rigs.clear();dying.splice(0).forEach(dropRig);batches.forEach(b=>b.l.forEach(i=>{folk.remove(i);i.dispose?.()}));batches.clear();troops.clear();fallen.length=0};
 /* Where figure i of n stands inside its squad, by formation. */
 function slot(i,n,r,form){if(n===1)return[0,0];if(form==='wedge'){let row=0,k=i;while(k>row){k-=row+1;row++}const rows=Math.ceil((Math.sqrt(8*n+1)-1)/2),g=r*1.75/rows;return[(k-row/2)*g*1.15,(rows-1)/2*g-row*g]}
   const w=n<4?n:Math.ceil(n/2),row=i/w|0,inRow=Math.min(w,n-row*w),k=i-row*w,rows=Math.ceil(n/w),g=Math.min(1.5,r*2/w)*(form==='loose'?1.35:1);const j=form==='loose'?Math.sin(i*7.3)*.2:0;return[(k-(inRow-1)/2)*g+j,((rows-1)/2-row)*Math.max(g,.62)+j]}
@@ -84,10 +87,13 @@ function draw(al,dt){
     while(T0.length>n){const q=T0.pop();if(fallen.length<70)fallen.push({b:B,x:q.x,z:q.z,f:q.f,s:bs,t:0,y:e.d.fly?FLY:0});if(!e.gone)burst(q.x,.6,q.z,f.color,4,2,2.5)}
     let y=0;if(e.drop){const t=(now-e.drop)/.55;if(t<1)y=(1-t)*26;else if(!e.landed){e.landed=true;burst(x,.2,z,'#cfd8e0',14,4,2);ripple(x,z,1.8,f.color)}}
     const since=game.time-e.swing,busy=since<1.1&&!e.moving,close=busy&&e.d.attack&&e.d.attack.range<=1.6&&n>1,sn=Math.sin(e.face),cs=Math.cos(e.face),hit=game.time-e.hurt<.12;
+    const rig=n===1&&Rigs.ready(e.d.model.file)?rigFor(e,f.color):null;
     for(let i=0;i<n;i++){const m=T0[i],s=slot(i,n,e.r,e.form),fw=s[1]+(close?.55+.3*Math.sin(clock*5+i*2):0),tx=x+s[0]*cs+fw*sn,tz=z-s[0]*sn+fw*cs,dx=tx-m.x,dz=tz-m.z,d=Math.hypot(dx,dz);
       if(d>4||n===1){m.x=tx;m.z=tz}else{const st=Math.min(d,(e.d.speed*1.5+d*3)*dt);if(d>.001){m.x+=dx/d*st;m.z+=dz/d*st}}
       const go=e.moving||d>.12;m.w=lerp(m.w,go?1:0,Math.min(1,dt*10));const want=go&&d>.3&&!busy?Math.atan2(dx,dz):e.face;let a=want-m.f;a=Math.atan2(Math.sin(a),Math.cos(a));m.f+=a*Math.min(1,dt*9);
       const ph=clock*e.d.speed*4.6+i*1.9+e.id,walk=Math.sin(ph)*m.w,sw=clamp(1-Math.abs(since-(i%4)*.07)/.24,0,1),fy=e.d.fly?FLY+Math.sin(clock*2.6+i*1.7+e.id)*.2+(i%3)*.22:0,sc=bs*(hit&&i===0?1.1:1);
+      if(rig){const o=rig.object;o.position.set(m.x,y+(e.d.fly?FLY:0),m.z);o.rotation.y=m.f;o.scale.setScalar(bs);
+        if(e.acd>rig.acd+1)rig.play('cast');else if(e.swing>rig.swing&&!rig.once)rig.play('attack');rig.acd=e.acd;rig.swing=e.swing;rig.loop(e.moving?'move':'idle');rig.update(dt*speed);continue}
       figure(B,m.x,y+fy+Math.abs(walk)*.1*bs,m.z,sw*(e.d.attack?.42:.2)+m.w*.07,m.f,walk*.08,sc)}
     const st=e.states?.[0],tint=st?C(game.pack.states[st].color):C(f.color),on=sel.has(e.id),r=e.r*(n>1?1.12:1.25);
     put(discs,x,.05,z,r,1,r,tint);if(hero)put(rings,x,.07,z,r*1.12,1,r*1.12,C(f.color));if(on)put(rings,x,.08,z,r*1.2,1,r*1.2,acc);
@@ -95,7 +101,9 @@ function draw(al,dt){
     if(on||e.hp<e.max*.995||hero)bar(x,y+(e.d.fly?FLY+1.2:hero?3.1:e.size===2?2.5:1.95),z,hero?1.7:e.r>.8?1.5:1,clamp(e.hp/e.max,0,1),C(f.color),e.d.shield&&!e.m.noShield?e.sh/e.d.shield.max:0)}
   for(let i=fallen.length;i--;){const q=fallen[i];q.t+=dt;if(q.t>1.5){fallen.splice(i,1);continue}figure(q.b,q.x,Math.max(.1,q.y-q.t*q.t*9)-Math.max(0,q.t-1)*1.4,q.z,-Math.min(1.5,q.t*6),q.f,0,q.s)}
   for(const b of batches.values())for(const i of b.l){i.count=b.n;i.instanceMatrix.needsUpdate=true}
-  for(const id of troops.keys())if(!seen.has(id)){const t=troops.get(id);troops.delete(id)}
+  for(const id of troops.keys())if(!seen.has(id))troops.delete(id);
+  for(const[id,r]of rigs)if(!seen.has(id)){rigs.delete(id);if(r.play('fall',true)){r.t=0;dying.push(r)}else dropRig(r)}
+  for(let i=dying.length;i--;){const r=dying[i];r.t+=dt;r.update(dt);if(r.t>2)r.object.position.y-=dt*1.5;if(r.t>3.2){dying.splice(i,1);dropRig(r)}}
   for(const e of game.buildings){seen.add(e.id);const o=body(e),f=game.sides[e.side].f,g=e.prog<1?.15+.85*e.prog:1;o.position.set(e.x,0,e.y);o.scale.set(1,g,1);if(e.prog<1&&Math.random()<dt*5)burst(e.x+(Math.random()-.5)*e.size,g*1.5,e.y+(Math.random()-.5)*e.size,game.pack.look.path,1,1,2);
     if(e.hp<e.max*.5&&e.prog>=1&&Math.random()<dt*9)burst(e.x+(Math.random()-.5)*e.size*.6,1.8,e.y,Math.random()<.5?'#ff9a3c':'#55505a',1,.6,3.4);
     if(sel.has(e.id)){put(rings,e.x,.09,e.y,e.r*1.3,1,e.r*1.3,C(game.pack.look.accent));if(e.rally&&e.side===0){const t=clock%1;put(rings,e.rally[0],.09,e.rally[1],.35+t*.5,1,.35+t*.5,C(game.pack.look.accent))}}
@@ -142,9 +150,9 @@ function effects(){
 
 /* ---------- pictures for the buttons, drawn from the same models ---------- */
 const pics=new Map();let PR=null,PS,PC;
-function pic(model,team){const k=JSON.stringify(model)+team;if(pics.has(k))return pics.get(k);
+function pic(model,team){const fine=Rigs.ready(model.file),k=JSON.stringify(model)+team+fine;if(pics.has(k))return pics.get(k);
   if(!PR){PR=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});PR.setSize(128,136);PR.outputEncoding=T.sRGBEncoding;PS=new T.Scene();PC=new T.PerspectiveCamera(26,128/136,.1,60);const s=new T.DirectionalLight('#fff3dd',1.25);s.position.set(-3,6,5);PS.add(new T.HemisphereLight('#ffffff','#5a5a70',.95),s)}
-  const o=Models.mesh(model,team);o.rotation.y=.55;PS.add(o);const b=new T.Box3().setFromObject(o),c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),d=Math.max(s.y,s.x*.9,s.z*.8)*2.35+.5;PC.position.set(c.x,c.y+d*.38,c.z+d*.92);PC.lookAt(c);PR.render(PS,PC);const u=PR.domElement.toDataURL();PS.remove(o);pics.set(k,u);return u}
+  const o=fine?Rigs.make(model.file,team,PR).object:Models.mesh(model,team);o.rotation.y=.55;PS.add(o);const b=new T.Box3().setFromObject(o),c=b.getCenter(new T.Vector3()),s=b.getSize(new T.Vector3()),d=Math.max(s.y,s.x*.9,s.z*.8)*2.35+.5;PC.position.set(c.x,c.y+d*.38,c.z+d*.92);PC.lookAt(c);PR.render(PS,PC);const u=PR.domElement.toDataURL();PS.remove(o);pics.set(k,u);return u}
 
 /* ---------- controls ---------- */
 const ray=new T.Raycaster(),V=new T.Vector3(),V2=new T.Vector2();
@@ -234,6 +242,7 @@ function menu(redo=true){const p=worlds[cur];if(!p.factions[fac])fac=Object.keys
   $('facs').innerHTML=Object.entries(p.factions).slice(0,4).map(([k,f])=>{const u=Object.values(f.units),h=u.find(x=>!x.unique&&!x.gather)||u[1];return`<button data-f="${esc(k)}" class="${k===fac?'on':''}"><img alt="" src="${pic(h.model,f.color)}"><b>${esc(f.name)}</b><small>${esc(f.blurb||'')}</small></button>`}).join('');
   const U=p.factions[fac].units,H=Object.keys(U).filter(k=>U[k].unique);if(hero!=='none'&&!H.includes(hero))hero=H[0]||'none';
   $('heroes').innerHTML=[...H.map(k=>`<button data-h="${esc(k)}" class="${k===hero?'on':''}"><img alt="" src="${pic(U[k].model,p.factions[fac].color)}"><span>${esc(U[k].short||U[k].name)}</span></button>`),`<button data-h="none" class="${hero==='none'?'on':''}"><span>No heroes</span></button>`].join('');
+  const want=Rigs.filesIn(p).filter(u=>!Rigs.ready(u)&&!asked.has(u));if(want.length){want.forEach(u=>asked.add(u));const at=cur;Promise.all(want.map(Rigs.load)).then(r=>{if(r.some(Boolean)&&cur===at&&!$('menu').hidden)menu(false)})}
   $('hinfo').textContent=hero==='none'?'Squads only, on both sides.':`${U[hero].info}. ${U[hero].ability?`Power: ${U[hero].ability.name}.`:''}`;if(redo)demo()}
 $('tabs').onclick=e=>{const b=e.target.closest('[data-w]');if(b&&b.dataset.w!==cur){cur=b.dataset.w;store.set('last',cur);menu()}};
 $('facs').onclick=e=>{const b=e.target.closest('[data-f]');if(b){fac=b.dataset.f;menu(false)}};
@@ -250,7 +259,7 @@ $('edit').onclick=()=>{$('src').value=store.get('draft:'+cur)||text[cur];$('errs
 $('src').addEventListener('input',()=>store.set('draft:'+cur,$('src').value));
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('src').value);$('copy').textContent='Copied'}catch{$('src').select();$('copy').textContent='Selected'}setTimeout(()=>$('copy').textContent='Copy',1500)};
 $('reset').onclick=()=>{store.set('draft:'+cur,null);store.set('world:'+cur,null);$('src').value=orig[cur]||text[cur];$('errs').textContent=''};
-const orig={};
+const orig={},asked=new Set();
 function addWorld(src){let p;try{p=JSON.parse(src)}catch(e){return['This is not valid JSON. '+e.message]}const bad=check(p);if(bad.length)return bad;
   const old=worlds[p.id];worlds[p.id]=p;text[p.id]=src;if(!order.includes(p.id))order.push(p.id);try{const g=new Game(p,{auto:true});for(let i=0;i<60;i++)g.step(.1);for(const f of Object.values(p.factions))for(const u of[...Object.values(f.units),...Object.values(f.buildings)])Models.geo(u.model,f.color)}catch(e){if(old)worlds[p.id]=old;else{delete worlds[p.id];order=order.filter(k=>k!==p.id)}return['The world loads but breaks when played: '+e.message]}return p}
 $('use').onclick=()=>{const was=cur,r=addWorld($('src').value);if(Array.isArray(r)){$('errs').innerHTML=r.slice(0,8).map(x=>`<div>${esc(x)}</div>`).join('');return}cur=r.id;store.set('draft:'+was,null);store.set('world:'+r.id,$('src').value);store.set('added',JSON.stringify(order.filter(k=>!FILES.includes(k))));store.set('last',cur);$('ed').hidden=true;menu()};

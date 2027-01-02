@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admiral Quay models</title>
+<meta name="claude:search" content="A 3D viewer that shows the game hero Admiral Quay twice: once built from simple shapes and once modeled and animated in Blender. Turn them by dragging, zoom, switch between idle, march, attack, power and fall animations, and see both at the size they appear in the game. A before and after model comparison.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Marcellus&display=swap">
+<style>
+:root{--panel:#0f2b33;--lift:#21414a;--ink:#f3ead6;--accent:#ffcf5a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}body{margin:0;background:var(--panel);color:var(--ink);font:600 16px/1.35 Barlow,system-ui,sans-serif;color-scheme:dark;overflow:hidden;display:grid;grid-template-rows:1fr auto}
+button{font:inherit;color:inherit;background:var(--lift);border:0;border-radius:10px;min-height:44px;padding:8px 4px;cursor:pointer}button.on{background:var(--accent);color:var(--panel)}button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#stage{position:relative}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#tags span{position:absolute;top:12px;transform:translateX(-50%);background:var(--panel);border-radius:10px;padding:7px 13px;white-space:nowrap}
+#wait{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:var(--accent);color:var(--panel);border-radius:10px;padding:8px 14px;width:max-content;max-width:90%}[hidden]{display:none!important}
+footer{padding:14px 16px 18px;display:grid;gap:10px;width:min(760px,100%);margin:auto}h1{font:400 28px/1.1 Marcellus,serif;margin:0}p{margin:0;font-weight:500;font-size:15px}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+</style></head><body>
+<div id="stage"><canvas id="c" aria-label="Two versions of Admiral Quay. Drag to turn them."></canvas><div id="tags"><span id="t0">Simple shapes</span><span id="t1">Blender</span></div><div id="wait">Loading the Blender model</div></div>
+<footer><h1>Admiral Quay, before and after</h1>
+  <div class="row" id="show" role="group" aria-label="Which to show"><button data-v="both" class="on">Both</button><button data-v="new">Close up</button><button data-v="game">Game size</button></div>
+  <div class="row" id="act" role="group" aria-label="Animation"><button data-a="idle" class="on">Idle</button><button data-a="move">March</button><button data-a="attack">Attack</button><button data-a="cast">Power</button><button data-a="fall">Fall</button></div>
+  <p>Drag to turn, pinch or scroll to zoom. Only the Blender version has animations of its own.</p></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="src/models.js"></script><script src="src/rigs.js"></script>
+<script>
+{const $=i=>document.getElementById(i),T=THREE,R=new T.WebGLRenderer({canvas:$('c'),antialias:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+const S=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,80),C=c=>new T.Color(c).convertSRGBToLinear();S.background=C('#6f9a9a');S.fog=new T.Fog(C('#6f9a9a'),12,34);
+const sun=new T.DirectionalLight(C('#ffe2bd'),1.15);sun.position.set(-4,8,5);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4});sun.shadow.bias=-.0008;sun.shadow.normalBias=.02;S.add(sun,new T.HemisphereLight(C('#f8dcc4'),C('#3a4f86'),.72));
+const floor=new T.Mesh(new T.CircleGeometry(40,48),new T.MeshLambertMaterial({color:C('#3c747c')}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;S.add(floor);
+const A=new T.Group(),B=new T.Group();S.add(A,B);let rig=null,act='idle',view='both',yaw=.5,pitch=.28,zoom=1,t=0,prev=0,fell=0;
+const disc=()=>{const d=new T.Mesh(new T.CircleGeometry(.95,40),new T.MeshBasicMaterial({color:C('#ffb52e'),transparent:true,opacity:.35}));d.rotation.x=-Math.PI/2;d.position.y=.01;return d};A.add(disc());B.add(disc());
+(async()=>{const q=(await fetch('worlds/glasswake.json').then(r=>r.json())).factions.houses,m=q.units.quay.model;const o=Models.mesh(m,q.color);o.position.y=1.2;A.add(o);A.o=o;
+  if(await Rigs.load(m.file)){rig=Rigs.make(m.file,q.color,R);rig.object.position.y=1.2;B.add(rig.object);$('wait').hidden=true}else $('wait').textContent='The Blender model did not load. Reload to try again.'})();
+const set=(row,b)=>[...row.children].forEach(x=>x.classList.toggle('on',x===b));
+$('show').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;zoom=1;pitch=view==='game'?.92:.28;set($('show'),b)};
+const go=()=>{if(!rig)return;fell=0;rig.once?.stop();rig.once=null;rig.hold=false;if(act==='idle'||act==='move')rig.loop(act);else rig.play(act,act==='fall')};$('act').onclick=e=>{const b=e.target.closest('button');if(!b)return;act=b.dataset.a;set($('act'),b);go()};
+const P=new Map();let pinch=0;$('c').onpointerdown=e=>{$('c').setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const[a,b]=[...P.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}};
+$('c').onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;if(P.size===1){yaw+=(e.clientX-o[0])*.01;pitch=Math.max(.05,Math.min(1.3,pitch+(e.clientY-o[1])*.006))}P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoom=Math.max(.35,Math.min(1.6,zoom*pinch/d));pinch=d}};$('c').onpointerup=$('c').onpointercancel=e=>P.delete(e.pointerId);
+$('c').addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.35,Math.min(1.6,zoom*(1+Math.sign(e.deltaY)*.08)))},{passive:false});
+function frame(n){requestAnimationFrame(frame);const dt=Math.min(.05,(n-prev)/1000||0);prev=n;t+=dt;const w=$('stage').clientWidth,h=$('stage').clientHeight;if(R.domElement.width!==Math.round(w*R.getPixelRatio())||R.domElement.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false)}cam.aspect=w/h;
+  const one=view==='new',gap=one?0:1.22;A.visible=!one;A.position.x=-gap;B.position.x=gap;A.rotation.y=B.rotation.y=yaw;if(A.o)A.o.position.y=1.2+Math.sin(t*2)*.05;
+  if(rig){rig.update(dt);if(!rig.once){if(act==='attack'||act==='cast'){fell+=dt;rig.loop('idle');if(fell>.9)go()}else if(act!=='fall')rig.loop(act)}else if(act==='fall'&&(fell+=dt)>2.4)go()}
+  const need=one?2.6:5,hgt=3.75,f=Math.tan(cam.fov*Math.PI/360),d=view==='game'?30:Math.max(hgt/2/f,need/2/f/cam.aspect)*1.05*zoom+.6,cy=view==='game'?1:1.72;cam.position.set(0,cy+Math.sin(pitch)*d,Math.cos(pitch)*d);cam.lookAt(0,cy,0);S.fog.near=d+4;S.fog.far=d+26;cam.updateProjectionMatrix();R.render(S,cam);
+  const v=new T.Vector3();[[A,$('t0')],[B,$('t1')]].forEach(([g,e])=>{v.set(g.position.x,cy,0).project(cam);e.style.left=view==='game'?(g===A?27:73)+'%':(v.x+1)*50+'%';e.hidden=!g.visible})}
+requestAnimationFrame(frame);}
+</script></body></html>

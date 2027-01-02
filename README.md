@@ -36,6 +36,7 @@ npm start
 | Add a faction, squad, hero, building or technology | [docs/add-a-faction.md](docs/add-a-faction.md) |
 | Look up a field | [docs/world-format.md](docs/world-format.md) |
 | Pick how something looks | [docs/model-kits.md](docs/model-kits.md) |
+| Give a hero a detailed, animated model | [docs/blender-models.md](docs/blender-models.md) |
 | Add a new kind of ability, event or model kit | [docs/extend-the-game.md](docs/extend-the-game.md) |
 
 ## What is where
@@ -44,13 +45,17 @@ npm start
 index.html            page, menus and styling
 src/engine.js         the rules: economy, squads, combat, events, computer player. Names no world.
 src/models.js         model kits: turns "kit": "person" into a 3D figure
+src/rigs.js           loads detailed Blender models and plays their animations
 src/view.js           camera, touch and mouse controls, drawing, sound
 worlds/index.json     which worlds are in the menu, in order
 worlds/*.json         one file per world
 worlds/template.json  a small working world to copy
+models/               detailed models the game loads (.glb)
+art/                  the Blender scripts that make them
+compare.html          simple and detailed Admiral Quay, side by side
 tools/                server, checker, balance simulator, new-world script
 ```
 
 ## Not built yet
 
-Fog of war, multiplayer, a linked campaign, and loading 3D models made in Blender.
+Fog of war, multiplayer, a linked campaign, and detailed models for squads and buildings.
