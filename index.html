@@ -94,5 +94,11 @@ p{margin:0}[hidden]{display:none!important}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+/* Says so plainly when the game cannot start, rather than loading forever. */
+{let ok=false;try{const c=document.createElement('canvas');ok=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch{}
+const why=!window.THREE?['The game could not load','Part of it comes from the internet and did not arrive. Check your connection and reload the page.']:!ok?['This browser cannot show 3D','The game needs 3D graphics (WebGL). Try another browser or device, or turn on hardware acceleration in this browser\'s settings.']:null;
+if(why){document.getElementById('wname').textContent=why[0];document.getElementById('wrule').textContent=why[1];for(const i of['levels','go'])document.getElementById(i).hidden=true}}
+</script>
 <script src="src/engine.js"></script><script src="src/models.js"></script><script src="src/rigs.js"></script><script src="src/view.js"></script>
 </body></html>
